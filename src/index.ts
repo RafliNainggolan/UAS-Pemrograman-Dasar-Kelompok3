@@ -220,6 +220,11 @@ async function menuTambahPengiriman(): Promise<void> {
 
   const namaPengirim = await tanya("Nama Pengirim               : ");
   const namaPenerima = await tanya("Nama Penerima               : ");
+  // Validasi nama pengirim dan penerima
+  if (namaPengirim === "" || namaPenerima === "") {
+  console.log("\nGagal Menyimpan: Nama pengirim dan penerima tidak boleh kosong!");
+  return;
+  }
   const beratAktual = Number(await tanya("Berat aktual paket (kg, angka saja)     : "));
   const panjang = Number(await tanya("Panjang dimensi (cm, angka saja)        : "));
   const lebar = Number(await tanya("Lebar dimensi (cm, angka saja)          : "));
