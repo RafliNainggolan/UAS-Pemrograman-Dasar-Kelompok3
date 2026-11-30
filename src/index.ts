@@ -40,6 +40,18 @@ const BATAS_BERAT: number = 5;
 // [MATERI UAS]: STRUKTUR DATA ARRAY
 // Digunakan sebagai in-memory database untuk menyimpan kumpulan data paket
 const databasePengiriman: DataPengiriman[] = [];
+// Membuat nomor resi yang tidak sama dengan data sebelumnya
+    function buatIdResiUnik(): string {
+    const dasar = `EXP-${Date.now()}`;
+    let idResi = dasar;
+    let nomor = 1;
+
+    while (databasePengiriman.some((data) => data.idResi === idResi)) {
+    idResi = `${dasar}-${nomor}`;
+    nomor++;
+    }
+    return idResi;
+    }
 
 // Helper Readline dengan Promise (menggantikan callback hell dari versi UTS)
 const rl = readline.createInterface({
@@ -260,7 +272,7 @@ async function menuTambahPengiriman(): Promise<void> {
   }
 
   // Buat ID Resi unik otomatis
-  const idResi = `EXP-${Date.now().toString().slice(-6)}`;
+  const idResi = buatIdResiUnik();
   const waktuInput = new Date().toLocaleString("id-ID");
 
   const dataBaru: DataPengiriman = {
