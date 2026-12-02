@@ -372,6 +372,19 @@ async function menuCariPengiriman(): Promise<void> {
   }
 
   const keyword = (await tanya("Masukkan No. Resi atau Nama Penerima: ")).toLowerCase();
+  // Mencari data berdasarkan nomor resi menggunakan find()
+  const dataDitemukan = databasePengiriman.find(
+  (item) => item.idResi.toLowerCase() === keyword
+  );
+
+  if (dataDitemukan) {
+    console.log("\nData pengiriman ditemukan:");
+    console.log(`Resi       : ${dataDitemukan.idResi}`);
+    console.log(`Pengirim   : ${dataDitemukan.namaPengirim}`);
+    console.log(`Penerima   : ${dataDitemukan.namaPenerima}`);
+    console.log(`Total Ongkir: ${formatRupiah(dataDitemukan.totalOngkir)}`);
+    return;
+  }
 
   // [MATERI UAS]: SEARCHING dengan perulangan for...of dan method filter/includes
   const hasilCari: DataPengiriman[] = [];
@@ -417,14 +430,10 @@ async function menuUbahPengiriman(): Promise<void> {
 
   const resiTarget = await tanya("Masukkan No. Resi yang ingin diubah: ");
 
-  // Cari index data
-  let indexDitemukan = -1;
-  for (let i = 0; i < databasePengiriman.length; i++) {
-    if (databasePengiriman[i].idResi.toLowerCase() === resiTarget.toLowerCase()) {
-      indexDitemukan = i;
-      break;
-    }
-  }
+  // Mencari posisi data menggunakan findIndex()
+  const indexDitemukan = databasePengiriman.findIndex(
+  (data) => data.idResi.toLowerCase() === resiTarget.toLowerCase()
+  );
 
   if (indexDitemukan === -1) {
     console.log(` Paket dengan nomor resi ${resiTarget} tidak ditemukan.`);
@@ -511,13 +520,10 @@ async function menuHapusPengiriman(): Promise<void> {
 
   const resiHapus = await tanya("Masukkan No. Resi yang ingin dihapus: ");
 
-  let indexHapus = -1;
-  for (let i = 0; i < databasePengiriman.length; i++) {
-    if (databasePengiriman[i].idResi.toLowerCase() === resiHapus.toLowerCase()) {
-      indexHapus = i;
-      break;
-    }
-  }
+  // Mencari posisi data yang akan dihapus menggunakan findIndex()
+  const indexHapus = databasePengiriman.findIndex(
+    (data) => data.idResi.toLowerCase() === resiHapus.toLowerCase()
+  );
 
   if (indexHapus === -1) {
     console.log(` Data resi ${resiHapus} tidak ditemukan.`);
