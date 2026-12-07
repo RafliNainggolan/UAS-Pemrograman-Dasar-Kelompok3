@@ -168,7 +168,25 @@ function hitungKalkulasiOngkir(
 
   let biayaTambahan = 0;
   let namaZona = "Non-Surcharge";
-
+  // Validasi pilihan zona pengiriman
+  if (
+    jarak > BATAS_JARAK &&
+    beratTagihan >= BATAS_BERAT &&
+    !["1", "2", "3"].includes(zona)
+  ) {
+    return {
+      valid: false,
+      pesanError: "Pilihan zona tidak valid! Silakan pilih zona 1 sampai 3.",
+      beratVolumetrik,
+      beratTagihan,
+      tarifPerKg,
+      namaLayanan,
+      namaZona: "",
+      ongkirDasar: 0,
+      biayaTambahan: 0,
+      totalOngkir: 0,
+    };
+  }
   // [MATERI UTS]: NESTED CONDITIONAL (IF BERSARANG & SWITCH DI DALAM IF)
   // IF 3: Memeriksa apakah jarak melebihi batas (100 km)
   if (jarak > BATAS_JARAK) {
@@ -360,48 +378,67 @@ function menuTampilkanSemuaPengiriman(): void {
   console.log(`Total Paket Terdaftar: ${databasePengiriman.length} paket.`);
 }
 
-// --- SEARCH: Cari Paket berdasarkan Resi / Penerima ---
+// --- SEARCH: Cari Paket berdasarkan Resi / Nama + Filter Layanan ---
 async function menuCariPengiriman(): Promise<void> {
   console.log("\n========================================");
   console.log("          PENCARIAN DATA PAKET          ");
   console.log("========================================");
 
   if (databasePengiriman.length === 0) {
-    console.log(" Database masih kosong. Tidak ada data untuk dicari.");
+    console.log("Database masih kosong. Tidak ada data untuk dicari.");
     return;
   }
 
-  const keyword = (await tanya("Masukkan No. Resi atau Nama Penerima: ")).toLowerCase();
-  // Mencari data berdasarkan nomor resi menggunakan find()
+  const keyword = (
+    await tanya("Masukkan No. Resi atau Nama Pengirim/Penerima: ")
+  ).toLowerCase();
+
+  if (keyword === "") {
+    console.log("Kata kunci pencarian tidak boleh kosong!");
+    return;
+  }
+  
+  // Mencari nomor resi yang cocok secara tepat menggunakan find()
   const dataDitemukan = databasePengiriman.find(
-  (item) => item.idResi.toLowerCase() === keyword
+    (item) => item.idResi.toLowerCase() === keyword
   );
 
-  if (dataDitemukan) {
-    console.log("\nData pengiriman ditemukan:");
-    console.log(`Resi       : ${dataDitemukan.idResi}`);
-    console.log(`Pengirim   : ${dataDitemukan.namaPengirim}`);
-    console.log(`Penerima   : ${dataDitemukan.namaPenerima}`);
-    console.log(`Total Ongkir: ${formatRupiah(dataDitemukan.totalOngkir)}`);
+  console.log("\nFilter berdasarkan jenis layanan:");
+  console.log("0. Semua Layanan");
+  console.log("1. Reguler");
+  console.log("2. Express");
+  console.log("3. Overnight");
+
+  const filterLayanan = await tanya("Pilih filter layanan (0-3): ");
+
+  if (!["0", "1", "2", "3"].includes(filterLayanan)) {
+    console.log("Pilihan filter tidak valid.");
     return;
   }
 
-  // [MATERI UAS]: SEARCHING dengan perulangan for...of dan method filter/includes
-  const hasilCari: DataPengiriman[] = [];
-  for (const item of databasePengiriman) {
-    if (
+  // Menyaring data berdasarkan kata kunci dan jenis layanan menggunakan filter()
+  const hasilCari: DataPengiriman[] = databasePengiriman.filter((item) => {
+    const cocokResiTepat =
+      dataDitemukan !== undefined &&
+      item.idResi === dataDitemukan.idResi;
+
+    const cocokKataKunci =
+      cocokResiTepat ||
       item.idResi.toLowerCase().includes(keyword) ||
       item.namaPenerima.toLowerCase().includes(keyword) ||
-      item.namaPengirim.toLowerCase().includes(keyword)
-    ) {
-      hasilCari.push(item);
-    }
-  }
+      item.namaPengirim.toLowerCase().includes(keyword);
+
+    const cocokLayanan =
+      filterLayanan === "0" || item.layanan === filterLayanan;
+
+    return cocokKataKunci && cocokLayanan;
+  });
 
   if (hasilCari.length === 0) {
-    console.log(` Data dengan kata kunci "${keyword}" tidak ditemukan.`);
+    console.log(`Tidak ditemukan data untuk kata kunci "${keyword}" dengan filter tersebut.`);
   } else {
-    console.log(`\n Ditemukan ${hasilCari.length} data yang cocok:`);
+    console.log(`\nDitemukan ${hasilCari.length} data yang cocok:`);
+
     for (const data of hasilCari) {
       console.log("----------------------------------------");
       console.log(`Resi          : ${data.idResi}`);
@@ -409,11 +446,13 @@ async function menuCariPengiriman(): Promise<void> {
       console.log(`Penerima      : ${data.namaPenerima}`);
       console.log(`Layanan       : ${data.namaLayanan}`);
       console.log(`Jarak & Zona  : ${data.jarak} km (${data.namaZona})`);
-      console.log(`Berat Tagihan : ${data.beratTagihan} kg (Aktual: ${data.beratAktual}kg, Vol: ${data.beratVolumetrik.toFixed(1)}kg)`);
+      console.log(`Berat Tagihan : ${data.beratTagihan} kg`);
       console.log(`Total Biaya   : ${formatRupiah(data.totalOngkir)}`);
       console.log(`Tanggal Input : ${data.waktuInput}`);
     }
+
     console.log("----------------------------------------");
+    console.log(`Jumlah hasil pencarian: ${hasilCari.length} data.`);
   }
 }
 
@@ -556,7 +595,7 @@ async function main(): Promise<void> {
     console.log("========================================================");
     console.log("1. Buat Pengiriman Baru (Hitung Ongkir)");
     console.log("2. Tampilkan Semua Pengiriman");
-    console.log("3. Cari Data Pengiriman (Resi / Penerima)");
+    console.log("3. Cari Data Pengiriman (Resi / Nama)");
     console.log("4. Ubah Data Pengiriman");
     console.log("5. Hapus Data Pengiriman");
     console.log("6. Keluar dari Aplikasi");
