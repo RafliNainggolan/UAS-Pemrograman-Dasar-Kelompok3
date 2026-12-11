@@ -337,19 +337,18 @@ async function menuTambahPengiriman(): Promise<void> {
 }
 
 // --- READ: Tampilkan Seluruh Data Pengiriman ---
-function menuTampilkanSemuaPengiriman(): void {
+
+// --- READ: Tampilkan Seluruh Data dan Detail berdasarkan ID ---
+async function menuTampilkanSemuaPengiriman(): Promise<void> {
   console.log("\n==========================================================================================");
   console.log("                            DAFTAR PENGIRIMAN PAKET TERSIMPAN                             ");
   console.log("==========================================================================================");
 
-  // [MATERI UTS/UAS]: IF kondisi pengecekan panjang array
   if (databasePengiriman.length === 0) {
-    console.log(" Belum ada data pengiriman yang tersimpan.");
-    console.log("==========================================================================================");
+    console.log("Belum ada data pengiriman yang tersimpan.");
     return;
   }
 
-  // Header Tabel
   console.log(
     "| No | No. Resi   | Pengirim   | Penerima   | Layanan   | Berat Tagih | Jarak (km) | Total Ongkir |"
   );
@@ -357,25 +356,58 @@ function menuTampilkanSemuaPengiriman(): void {
     "|----+------------+------------+------------+-----------+-------------+------------+--------------|"
   );
 
-  // [MATERI UAS]: PENGULANGAN (LOOP) menggunakan for
+  // Menampilkan seluruh data menggunakan for
   for (let i = 0; i < databasePengiriman.length; i++) {
     const p = databasePengiriman[i];
-    const no = (i + 1).toString().padEnd(2, " ");
-    const resi = p.idResi.padEnd(10, " ");
-    const pengirim = p.namaPengirim.slice(0, 10).padEnd(10, " ");
-    const penerima = p.namaPenerima.slice(0, 10).padEnd(10, " ");
-    const layanan = p.layanan === "1" ? "Reguler" : p.layanan === "2" ? "Express" : "Overnight";
-    const layananPad = layanan.padEnd(9, " ");
-    const beratPad = `${p.beratTagihan} kg`.padEnd(11, " ");
-    const jarakPad = `${p.jarak}`.padEnd(10, " ");
-    const totalPad = formatRupiah(p.totalOngkir).padEnd(12, " ");
+    const layanan =
+      p.layanan === "1" ? "Reguler" :
+      p.layanan === "2" ? "Express" : "Overnight";
 
     console.log(
-      `| ${no} | ${resi} | ${pengirim} | ${penerima} | ${layananPad} | ${beratPad} | ${jarakPad} | ${totalPad} |`
+      `| ${i + 1} | ${p.idResi} | ${p.namaPengirim} | ${p.namaPenerima} | ${layanan} | ${p.beratTagihan} kg | ${p.jarak} | ${formatRupiah(p.totalOngkir)} |`
     );
   }
+
   console.log("==========================================================================================");
   console.log(`Total Paket Terdaftar: ${databasePengiriman.length} paket.`);
+
+  // Meminta nomor resi untuk menampilkan detail paket
+  const resiDetail = await tanya(
+    "\nMasukkan No. Resi untuk melihat detail (Enter untuk kembali): "
+  );
+
+  if (resiDetail === "") {
+    return;
+  }
+
+  // Mencari data berdasarkan ID menggunakan find()
+  const dataDetail = databasePengiriman.find(
+    (data) => data.idResi.toLowerCase() === resiDetail.toLowerCase()
+  );
+
+  if (!dataDetail) {
+    console.log("Data dengan nomor resi tersebut tidak ditemukan.");
+    return;
+  }
+
+  console.log("\n========================================");
+  console.log("           DETAIL DATA PAKET            ");
+  console.log("========================================");
+  console.log(`Nomor Resi       : ${dataDetail.idResi}`);
+  console.log(`Nama Pengirim    : ${dataDetail.namaPengirim}`);
+  console.log(`Nama Penerima    : ${dataDetail.namaPenerima}`);
+  console.log(`Berat Aktual     : ${dataDetail.beratAktual} kg`);
+  console.log(`Dimensi          : ${dataDetail.panjang} x ${dataDetail.lebar} x ${dataDetail.tinggi} cm`);
+  console.log(`Berat Volumetrik : ${dataDetail.beratVolumetrik.toFixed(2)} kg`);
+  console.log(`Berat Tagihan    : ${dataDetail.beratTagihan} kg`);
+  console.log(`Layanan          : ${dataDetail.namaLayanan}`);
+  console.log(`Jarak            : ${dataDetail.jarak} km`);
+  console.log(`Zona             : ${dataDetail.namaZona}`);
+  console.log(`Ongkir Dasar     : ${formatRupiah(dataDetail.ongkirDasar)}`);
+  console.log(`Biaya Tambahan   : ${formatRupiah(dataDetail.biayaTambahan)}`);
+  console.log(`Total Ongkir     : ${formatRupiah(dataDetail.totalOngkir)}`);
+  console.log(`Tanggal Input    : ${dataDetail.waktuInput}`);
+  console.log("========================================");
 }
 
 // --- SEARCH: Cari Paket berdasarkan Resi / Nama + Filter Layanan ---
@@ -609,7 +641,7 @@ async function main(): Promise<void> {
         await menuTambahPengiriman();
         break;
       case "2":
-        menuTampilkanSemuaPengiriman();
+        await menuTampilkanSemuaPengiriman();
         break;
       case "3":
         await menuCariPengiriman();
