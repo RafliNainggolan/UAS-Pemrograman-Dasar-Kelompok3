@@ -1,24 +1,24 @@
-#Aplikasi Perhitungan Ongkos Kirim Paket Berbasis Console TypeScript
+# Aplikasi Perhitungan Ongkos Kirim Paket Berbasis Console TypeScript
 
-##Deskripsi Aplikasi
+## Deskripsi Aplikasi
 
 Aplikasi ini merupakan program berbasis console yang digunakan untuk mengelola data pengiriman paket dan menghitung biaya ongkos kirim berdasarkan berat, dimensi, jarak, zona, serta jenis layanan pengiriman.
 
 Aplikasi dibuat menggunakan bahasa pemrograman TypeScript dengan menerapkan konsep dasar pemrograman, pengolahan array, fungsi, dan validasi input.
 
-##Anggota Kelompok
+## Anggota Kelompok
 
 - Rafli Nainggolan - 263140707111022 - @RafliNainggolan
 - Zakiyah Mas'udah - 263140707111039 - @zakiyahmasudah
 - Fachri Pratama Putra Susanto - 263140707111040 - @fachripratama12-cmyk
 
-##Pembagian Tugas
+## Pembagian Tugas
 
 - Rafli: Setup repository, penyusunan laporan 1.1 dan 1.2, flowchart, laporan 3.3, pegembangan fitur create, perubahan readme
 - Zakiyah: Pembuatan README (awal), struktur proyek, flowchart, laporan 1.3-1.5, 3.1, menambahkan flter pada code, pegembangan fitur search dan read
 - Fachri: Penyusunan laporan 3.2 ,flowchart, pengembangan fitur, laporan 1.5, update laporan
 
-##Fitur Aplikasi
+## Fitur Aplikasi
 
 1. Create (Tambah Data): Menambahkan data pengiriman baru dengan ID resi unik serta validasi input.
 2. Read (Tampilkan Data): Menampilkan seluruh data pengiriman yang tersimpan.
