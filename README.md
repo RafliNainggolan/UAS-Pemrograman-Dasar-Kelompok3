@@ -1,6 +1,6 @@
-##Aplikasi Perhitungan Ongkos Kirim Paket Berbasis Console TypeScript
+#Aplikasi Perhitungan Ongkos Kirim Paket Berbasis Console TypeScript
 
-Deskripsi Aplikasi
+##Deskripsi Aplikasi
 
 Aplikasi ini merupakan program berbasis console yang digunakan untuk mengelola data pengiriman paket dan menghitung biaya ongkos kirim berdasarkan berat, dimensi, jarak, zona, serta jenis layanan pengiriman.
 
